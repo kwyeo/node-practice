@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OJT 1주차 과제</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+    <h1>OJT 1주차 과제 - 비동기 처리</h1>
+    <button onclick="setTimeoutFunc()">setTimeout</button>
+    <button onclick="setIntervalFunc()">setInterval</button>
+    <button onclick="PromiseFunc()">Promise</button>
+    <button onclick="asyncAwaitFunc()">Async/Await</button>
+
+    <p>출력 결과</p>
+    <div id="board" style="border: 1px solid black; padding: 10px; min-height: 200px;"></div>
+
+    <script>
+        let timer;
+
+        // 1. setTimeout : 2초뒤에 이영희라는 사람의 정보 조회
+        const setTimeoutFunc = () => {
+            clearInterval(timer);
+            document.getElementById('board').innerHTML = ""
+            const userName = '이영희'
+
+            setTimeout(() => {
+                axios.get(`/user/${userName}`)
+                .then(res => {
+                    const data = res.data
+                    document.getElementById('board').innerHTML +=  JSON.stringify(data);
+                })
+            }, 2000);
+        }
+
+        // 2. setInterval : 2초마다 이영희라는 사람의 이름만 조회
+        const setIntervalFunc = () => {
+            clearInterval(timer);
+            document.getElementById('board').innerHTML = ""
+            const userName = '이영희'
+            let count = 0;
+
+            timer = setInterval(() => {
+                count++;
+                axios.get(`/user/${userName}`)
+                .then(res => {
+                    const data = res.data
+                    document.getElementById('board').innerHTML +=  `<p>${count} - ${data.name}</p>`;
+                })
+            }, 2000)
+
+            // settimeout clear 처리..
+            // timeout
+            // -> clearInterval()을 사용하여 처리
+        }
+
+        // 3. Promise : id가 홀수인 사람의 정보 조회
+        const PromiseFunc = () => {
+            clearInterval(timer);
+            document.getElementById('board').innerHTML = ""
+            new Promise((resolve, reject) => {
+                axios.get('/users/odd')
+                .then(res => {
+                    resolve(res.data)   // axios 요청이 성공하면 promise를 성공상태로 return
+                })
+                .catch(err => {
+                    reject(err)         // axios 요청이 실패하면 promise를 실패상태로 return
+                })
+            })
+            .then(data => { // data == axios에서 resolve로 반환한 res.data
+                // document.getElementById('board').innerHTML +=  JSON.stringify(data)
+                data.forEach(user => {
+                    document.getElementById('board').innerHTML += `<p>${JSON.stringify(user)}</p>`})
+            })
+            .catch(err => {
+                document.getElementById('board').innerHTML = '<p>요청 실패!</p>'
+            })
+        }
+
+        // 4. Async-Await : id가 홀수인 사람의 정보 조회
+        const asyncAwaitFunc = async () => { // async : 이 함수가 비동기 함수임을 선언
+            clearInterval(timer);
+            document.getElementById('board').innerHTML = ""
+            try {
+                const res = await axios.get('/users/odd') // await : 서버에서 응답이 올 때까지 멈춰서 대기
+                const data = res.data
+                data.forEach(user => {
+                    document.getElementById('board').innerHTML += `<p>${JSON.stringify(user)}</p>`
+                })
+            } catch (err) {
+                document.getElementById('board').innerHTML += '<p>요청 실패!</p>'
+            }
+        }
+    </script>
+</body>
+</html>

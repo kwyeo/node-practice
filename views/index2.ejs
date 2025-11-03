@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1주차 추가 과제</title>
+</head>
+<body>
+    <h1>1주차 추가 과제 - Debounce</h1>
+
+    <div>
+        <input id="email" type="email" placeholder="이메일을 입력해주세요!">
+    </div>
+
+    <textarea id="input" type="text" style="min-height: 300px; min-width: 500px"></textarea>
+    
+    <script>
+        // content 초기화
+        window.contents = {}
+
+        const emailInput = document.getElementById('email')
+        const textValue = document.getElementById('input')
+
+        // 디바운스
+        const debounce = (func, dealy) => {
+            let timer
+
+            return function(e) {
+                // 타이머가 있었으면 초기화
+                clearTimeout(timer)
+       
+                // 새로운 타이머
+                timer = setTimeout(() => {
+                    func(e)
+                }, dealy);
+            }
+        }
+
+        const save = (email, text) => {
+            // 이메일 배열이 없으면 생성
+            if (!window.contents[email]) {
+                window.contents[email] = []
+            }
+
+            const date = new Date()
+            const time = date.toString()
+
+            // content[email]에 입력값 push
+            window.contents[email].push({
+                textValue: text,
+                timeStamp: time
+            })
+        }
+
+        // 입력 디바운스 이벤트
+        textValue.addEventListener('input', debounce((e) => {
+            const emailValue = emailInput.value
+            const textInput = textValue.value
+            
+            console.log(textInput)
+
+            save(emailValue, textInput)
+        }, 2000))
+
+        // 포커스 아웃 이벤트
+        textValue.addEventListener('blur', () => {
+            const emailValue = emailInput.value
+            const textInput = "[포커스 아웃] " + textValue.value
+
+            console.log(textInput)
+            
+            save(emailValue, textInput)
+        })
+    </script>
+</body>
+</html>
